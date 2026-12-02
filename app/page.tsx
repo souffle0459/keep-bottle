@@ -24,6 +24,15 @@ export default function Home() {
   const [editBottleId, setEditBottleId] =
   useState<number | null>(null)
 
+  const [showAddCustomer, setShowAddCustomer] =
+  useState(false)
+
+const [customerName, setCustomerName] =
+  useState('')
+
+const [hostess, setHostess] =
+  useState('')
+
 const [editStockType, setEditStockType] =
   useState('gram')
 
@@ -54,6 +63,71 @@ const [editHostess, setEditHostess] =
     
         setCustomers(data || [])
   
+    }
+    
+    async function addCustomer() {
+
+      const customerId =
+        'C' +
+        Date.now()
+          .toString()
+          .slice(-6)
+    
+      const { error: customerError } =
+        await supabase
+          .from('customers')
+          .insert({
+            customer_id: customerId,
+            customer_name: customerName,
+            hostess,
+          })
+    
+      if (customerError) {
+        alert(customerError.message)
+        return
+      }
+    
+      if (bottleName) {
+    
+        const { error: bottleError } =
+          await supabase
+            .from('bottles')
+            .insert({
+    
+              customer_id: customerId,
+    
+              bottle_name: bottleName,
+    
+              brand,
+    
+              stock_type: stockType,
+    
+              stock_value:
+                stockType === 'gram'
+                  ? stockValue
+                  : null,
+    
+            })
+    
+        if (bottleError) {
+          alert(bottleError.message)
+          return
+        }
+    
+      }
+    
+      loadCustomers()
+    
+      setCustomerName('')
+      setHostess('')
+    
+      setBottleName('')
+      setBrand('')
+      setStockValue('')
+    
+      setShowAddCustomer(false)
+    
+      alert('登録完了')
     }
     
     
@@ -196,6 +270,111 @@ const [editHostess, setEditHostess] =
         placeholder="顧客検索"
         className="border p-3 w-full rounded-lg mb-4"
       />
+
+<button
+  onClick={() =>
+    setShowAddCustomer(true)
+  }
+  className="bg-green-600 text-white px-4 py-2 rounded mb-4"
+>
+  ＋ 新規顧客追加
+</button>
+{showAddCustomer && (
+  <div className="border p-4 rounded mb-4">
+
+    <input
+      value={customerName}
+      onChange={(e) =>
+        setCustomerName(e.target.value)
+      }
+      placeholder="顧客名"
+      className="border p-2 w-full mb-2"
+    />
+
+    <input
+      value={hostess}
+      onChange={(e) =>
+        setHostess(e.target.value)
+      }
+      placeholder="担当ホステス"
+      className="border p-2 w-full mb-2"
+    />
+    <hr className="my-4" />
+
+<h3 className="font-bold mb-2">
+  初回ボトル登録
+</h3>
+
+<input
+  value={bottleName}
+  onChange={(e) =>
+    setBottleName(e.target.value)
+  }
+  placeholder="ボトル名"
+  className="border p-2 w-full mb-2"
+/>
+
+<input
+  value={brand}
+  onChange={(e) =>
+    setBrand(e.target.value)
+  }
+  placeholder="銘柄"
+  className="border p-2 w-full mb-2"
+/>
+<select
+  value={stockType}
+  onChange={(e) =>
+    setStockType(e.target.value)
+  }
+  className="border p-2 w-full mb-2"
+>
+  <option value="gram">
+    残量(g)
+  </option>
+
+  <option value="regularShelf">
+    通常棚
+  </option>
+
+  <option value="vipShelf">
+    常連棚
+  </option>
+</select>
+
+{stockType === 'gram' && (
+  <input
+    value={stockValue}
+    onChange={(e) =>
+      setStockValue(e.target.value)
+    }
+    placeholder="残量(g)"
+    className="border p-2 w-full mb-2"
+  />
+)}
+
+    <div className="flex gap-2">
+
+      <button
+        onClick={addCustomer}
+        className="bg-green-600 text-white px-4 py-2 rounded"
+      >
+        登録
+      </button>
+
+      <button
+        onClick={() =>
+          setShowAddCustomer(false)
+        }
+        className="bg-gray-500 text-white px-4 py-2 rounded"
+      >
+        キャンセル
+      </button>
+
+    </div>
+
+  </div>
+)}
 
       {customers
         .filter(
