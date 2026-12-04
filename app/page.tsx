@@ -27,6 +27,9 @@ export default function Home() {
   const [showAddCustomer, setShowAddCustomer] =
   useState(false)
 
+  const [allBottles, setAllBottles] =
+  useState<any[]>([])
+
 const [customerName, setCustomerName] =
   useState('')
 
@@ -52,7 +55,11 @@ const [editHostess, setEditHostess] =
   useState('')
     const [bottles, setBottles] = useState<any[]>([])
     useEffect(() => {
+
       loadCustomers()
+    
+      loadAllBottles()
+    
     }, [])
     
     async function loadCustomers() {  
@@ -63,6 +70,16 @@ const [editHostess, setEditHostess] =
     
         setCustomers(data || [])
   
+    }
+
+    async function loadAllBottles() {
+
+      const { data } = await supabase
+        .from('bottles')
+        .select('*')
+    
+      setAllBottles(data || [])
+    
     }
     
     async function addCustomer() {
@@ -376,16 +393,60 @@ const [editHostess, setEditHostess] =
   </div>
 )}
 
-      {customers
-        .filter(
-          (customer) =>
-            customer.customer_name
-              .toLowerCase()
-              .includes(searchText.toLowerCase()) ||
-            customer.customer_id
-              .toLowerCase()
-              .includes(searchText.toLowerCase())
-        )
+.filter((customer) => {
+
+const text =
+  searchText.toLowerCase()
+
+const customerMatch =
+
+  customer.customer_name
+    ?.toLowerCase()
+    .includes(text)
+
+  ||
+
+  customer.customer_id
+    ?.toLowerCase()
+    .includes(text)
+
+  ||
+
+  (customer.hostess || '')
+    .toLowerCase()
+    .includes(text)
+
+const bottleMatch =
+  allBottles.some(
+    (bottle) =>
+
+      bottle.customer_id ===
+        customer.customer_id
+
+      &&
+
+      (
+
+        bottle.bottle_name
+          ?.toLowerCase()
+          .includes(text)
+
+        ||
+
+        bottle.brand
+          ?.toLowerCase()
+          .includes(text)
+
+      )
+
+  )
+
+return (
+  customerMatch ||
+  bottleMatch
+)
+
+})
         .map((customer) => (
           <div
             key={customer.id}
