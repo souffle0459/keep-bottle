@@ -393,6 +393,7 @@ const [editHostess, setEditHostess] =
   </div>
 )}
 
+{customers
 .filter((customer) => {
 
 const text =
@@ -417,27 +418,26 @@ const customerMatch =
     .includes(text)
 
 const bottleMatch =
-  allBottles.some(
-    (bottle) =>
+  allBottles.some((bottle) =>
 
-      bottle.customer_id ===
-        customer.customer_id
+    bottle.customer_id ===
+      customer.customer_id
 
-      &&
+    &&
 
-      (
+    (
 
-        bottle.bottle_name
-          ?.toLowerCase()
-          .includes(text)
+      bottle.bottle_name
+        ?.toLowerCase()
+        .includes(text)
 
-        ||
+      ||
 
-        bottle.brand
-          ?.toLowerCase()
-          .includes(text)
+      bottle.brand
+        ?.toLowerCase()
+        .includes(text)
 
-      )
+    )
 
   )
 
